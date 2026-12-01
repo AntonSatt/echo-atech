@@ -16,8 +16,8 @@ a little spotty at the edges but the core loop is reproducible.
 [ESP32-S3 node 2]──┘   WiFi "areyoudead"    └─ (future: light-show bridge)
 ```
 
-- **UNO Q "stockholm67"** (Debian, user `arduino`/`arduino1`): WiFi AP
-  `areyoudead` (2.4 GHz ch 11, pw `staywithus`, 10.42.0.1), MQTT broker,
+- **UNO Q "stockholm67"** (Debian, user `arduino`): WiFi AP
+  `areyoudead` (2.4 GHz ch 11, WPA2, 10.42.0.1), MQTT broker,
   and the watchdog brain. Everything auto-starts on boot.
 - **2× Atech 14-port ESP32-S3** flashed with RuView CSI firmware
   (v0.7.0 built from source + our status-LED addon), NeoPixel grid in
@@ -88,9 +88,9 @@ python -m esptool --chip esp32s3 --port PORT --baud 460800 write_flash \
 # provision (also re-run any time settings change; venv needs
 # esptool pyserial esp-idf-nvs-partition-gen):
 python RuView/firmware/esp32-csi-node/provision.py --port PORT \
-  --ssid areyoudead --password staywithus --target-ip 10.42.0.1 \
+  --ssid areyoudead --password "$AP_PASSWORD" --target-ip 10.42.0.1 \
   --target-port 5005 --node-id N --channel 11 \
-  --filter-mac 14:B5:CD:F8:69:23 --edge-tier 0
+  --filter-mac "$NODE_MAC" --edge-tier 0
 ```
 
 To rebuild the binary itself: clone github.com/ruvnet/RuView, apply
@@ -109,7 +109,7 @@ ESP32s can't use it, but the UNO Q can) → hotspot:
 `nmcli con add type wifi ifname wlan0 con-name areyoudead autoconnect yes
 ssid areyoudead mode ap ipv4.method shared 802-11-wireless.band bg
 802-11-wireless.channel 11 wifi-sec.key-mgmt wpa-psk wifi-sec.psk
-staywithus` → copy `areyoudead.py` + `areyoudead.service` over, enable.
+"$AP_PASSWORD"` → copy `areyoudead.py` + `areyoudead.service` over, enable.
 
 ## Hard-won gotchas
 
